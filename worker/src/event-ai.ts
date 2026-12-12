@@ -15,7 +15,7 @@ export async function transcribe(audioPath: string, log: (m: string) => void): P
     return [];
   }
   const form = new FormData();
-  form.append("model_id", process.env.ELEVENLABS_STT_MODEL ?? "scribe_v1");
+  form.append("model_id", process.env.ELEVENLABS_STT_MODEL ?? "scribe_v2");
   form.append("timestamps_granularity", "word");
   form.append("tag_audio_events", "false");
   form.append("file", new Blob([await readFile(audioPath)], { type: "audio/mp4" }), "audio.m4a");

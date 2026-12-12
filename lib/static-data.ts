@@ -71,6 +71,42 @@ export const STATIC_CAMPAIGNS: Campaign[] = [
   },
 ];
 
+export type Artist = {
+  id: string;
+  name: string;
+  /** One line under the name */
+  blurb: string;
+  photo: string;
+};
+
+/**
+ * Campaigns that start with "which artist?". Keyed by campaign id. The names are
+ * placeholders until the organiser sends the real line-up, and the pictures are
+ * generic live-music stock: none of them shows the artist.
+ */
+export const CAMPAIGN_ARTISTS: Record<string, Artist[]> = {
+  artisti: [
+    {
+      id: "inna",
+      name: "INNA",
+      blurb: "Dance · headliner",
+      photo: PHOTOS.stageTall.url,
+    },
+    {
+      id: "irina-rimes",
+      name: "Irina Rimes",
+      blurb: "Pop · live band",
+      photo: PHOTOS.phones.url,
+    },
+    {
+      id: "stef-costea",
+      name: "Stef Costea",
+      blurb: "Live",
+      photo: PHOTOS.stageWide.url,
+    },
+  ],
+};
+
 export const TEMPLATES: { id: TemplateId; name: string; blurb: string }[] = [
   { id: "drop", name: "Drop-ul", blurb: "Momentul în care explodează tot" },
   {

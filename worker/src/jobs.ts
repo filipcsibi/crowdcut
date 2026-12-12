@@ -130,10 +130,17 @@ export async function renderJob(store: Store, clipId: string): Promise<RenderLog
   const mode = clip.source_mode ?? "mix";
 
   const uploaded = await store.listClipFootage(clipId);
-  const ownInShow = mine.some((f) => f.t_start !== null);
+  // Sound sync is for edits made of several clips. A single clip is cut on its own,
+  // with its own sound: there is nothing to line it up with.
+  const single = mine.length + picked.length === 1;
+  const sync = SOUND_SYNC && !single;
+  const ownInShow = sync && mine.some((f) => f.t_start !== null);
   // A fan who uploaded footage expects to see it. If none of it could be placed in the
   // show and they picked nothing from the gallery, the edit is made from their clips alone.
-  const ownOnly = mode === "own" || (mode === "mix" && uploaded.length > 0 && !ownInShow && picked.length === 0);
+  const ownOnly =
+    mode === "own" ||
+    (mode === "mix" && uploaded.length > 0 && !ownInShow && picked.length === 0) ||
+    (single && mine.length === 1 && mode !== "gallery");
 
   let pool: FootageRow[];
   if (ownOnly) pool = mine;
@@ -156,7 +163,7 @@ export async function renderJob(store: Store, clipId: string): Promise<RenderLog
   const byAngle = new Map<string, FootageRow>();
   const angles: Angle[] = [];
   for (const f of pool) {
-    if (f.t_start === null) continue;
+    if (!sync || f.t_start === null) continue;
     const start = Math.max(range[0], f.t_start);
     const end = Math.min(range[1], f.t_start + (f.duration ?? 0));
     if (end - start < 0.7) continue;
@@ -176,7 +183,7 @@ export async function renderJob(store: Store, clipId: string): Promise<RenderLog
   let bedWords: Word[] | null = null;
 
   let plan: EditPlan | null = null;
-  if (SOUND_SYNC && event.master_audio_path && angles.length && !ownOnly && picked.length === 0 && !fire) {
+  if (sync && event.master_audio_path && angles.length && !ownOnly && picked.length === 0 && !fire) {
     plan = planEdit({
       timeline: { duration: event.duration ?? 0, beats: event.beats, energy: event.energy, moments: event.moments },
       angles,
@@ -216,7 +223,7 @@ export async function renderJob(store: Store, clipId: string): Promise<RenderLog
     // Montage: one continuous sound, pictures cut on its beat between all the clips,
     // whether or not they line up in time.
     const TARGET = fire ? FIRE_SECONDS : 15;
-    const placed = pool.filter((f) => f.t_start !== null);
+    const placed = sync ? pool.filter((f) => f.t_start !== null) : [];
     let beats: number[] = [];
     let bedSourceId: string | undefined;
     let available: number;
@@ -283,7 +290,7 @@ export async function renderJob(store: Store, clipId: string): Promise<RenderLog
         id: f.id,
         own: f.creator_id === fanId,
         duration: f.duration ?? 0,
-        tStart: f.t_start,
+        tStart: sync ? f.t_start : null,
         quality: f.quality,
       })),
       beats,

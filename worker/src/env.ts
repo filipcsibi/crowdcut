@@ -33,8 +33,8 @@ export const FFMPEG = resolveFfmpeg();
 export const FONTS_DIR = resolve(ROOT, "fonts");
 /** Personal ticket links are off for now: fans earn coins instead. Mirrors lib/features.ts in the app. */
 export const TICKET_LINKS = process.env.TICKET_LINKS === "1";
-/** Placing fan clips on the show timeline by sound. Off for now: set SOUND_SYNC=1 to turn it back on. */
-export const SOUND_SYNC = process.env.SOUND_SYNC === "1" || process.env.CROWDCUT_TEST === "1";
+/** Placing fan clips on the show timeline by sound. On by default: set SOUND_SYNC=0 to turn it off. */
+export const SOUND_SYNC = process.env.SOUND_SYNC !== "0";
 export const CONCURRENCY = Math.max(1, Number(process.env.WORKER_CONCURRENCY) || 4);
 
 export function requireEnv(name: string): string {
