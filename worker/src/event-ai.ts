@@ -7,28 +7,63 @@ import type { Moment, Word } from "./types.js";
 
 const MODEL = "claude-sonnet-5-5";
 
-/** ElevenLabs Scribe with word timestamps. Returns [] when there is no key. */
-export async function transcribe(audioPath: string, log: (m: string) => void): Promise<Word[]> {
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) {
-    log("No ELEVENLABS_API_KEY: skipping transcription, aftermovies will have no word-by-word captions.");
-    return [];
-  }
+/** Languages a show here is sung in (ISO 639-3). Anything else is a wrong guess. */
+const LANGUAGES = (process.env.TRANSCRIBE_LANGUAGES ?? "ron,eng").split(",").map((l) => l.trim());
+const MIN_LANGUAGE_PROBABILITY = 0.6;
+
+type Scribe = { words: Word[]; language: string | null; probability: number };
+
+async function scribe(audio: Buffer, model: string, key: string): Promise<Scribe> {
   const form = new FormData();
-  form.append("model_id", process.env.ELEVENLABS_STT_MODEL ?? "scribe_v2");
+  form.append("model_id", model);
   form.append("timestamps_granularity", "word");
   form.append("tag_audio_events", "false");
-  form.append("file", new Blob([await readFile(audioPath)], { type: "audio/mp4" }), "audio.m4a");
+  form.append("file", new Blob([new Uint8Array(audio)], { type: "audio/mp4" }), "audio.m4a");
   const res = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
     method: "POST",
     headers: { "xi-api-key": key },
     body: form,
   });
   if (!res.ok) throw new Error(`Scribe failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
-  const json = (await res.json()) as { words?: { text: string; start: number; end: number; type: string }[] };
-  return (json.words ?? [])
-    .filter((w) => w.type === "word" && w.text.trim())
-    .map((w) => ({ w: w.text.trim(), s: +w.start.toFixed(3), e: +w.end.toFixed(3) }));
+  const json = (await res.json()) as {
+    language_code?: string;
+    language_probability?: number;
+    words?: { text: string; start: number; end: number; type: string }[];
+  };
+  return {
+    language: json.language_code ?? null,
+    probability: json.language_probability ?? 0,
+    words: (json.words ?? [])
+      .filter((w) => w.type === "word" && w.text.trim())
+      .map((w) => ({ w: w.text.trim(), s: +w.start.toFixed(3), e: +w.end.toFixed(3) })),
+  };
+}
+
+const trusted = (r: Scribe) =>
+  r.words.length > 0 && r.language !== null && LANGUAGES.includes(r.language) && r.probability >= MIN_LANGUAGE_PROBABILITY;
+
+/**
+ * ElevenLabs Scribe with word timestamps. Returns [] when there is no key.
+ *
+ * The newer model is better on a clean recording but loses its footing on a noisy
+ * phone clip: it returns nothing, or lyrics in a language nobody sang. When it is
+ * not sure of the language, the older model gets a try; when neither is sure, the
+ * clip gets no captions, which beats captions in the wrong language.
+ */
+export async function transcribe(audioPath: string, log: (m: string) => void): Promise<Word[]> {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) {
+    log("No ELEVENLABS_API_KEY: skipping transcription, aftermovies will have no word-by-word captions.");
+    return [];
+  }
+  const audio = await readFile(audioPath);
+  const models = [process.env.ELEVENLABS_STT_MODEL ?? "scribe_v2", "scribe_v1"];
+  for (const model of [...new Set(models)]) {
+    const r = await scribe(audio, model, key);
+    if (trusted(r)) return r.words;
+    log(`${model}: not trusted (language ${r.language ?? "?"}, probability ${r.probability.toFixed(2)}, ${r.words.length} words)`);
+  }
+  return [];
 }
 
 /** Keep Scribe's timings, swap in the corrected words (spread proportionally if counts differ). */
