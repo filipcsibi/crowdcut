@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+/* Tokens from CROWDCUT_STYLE.md */
+@theme {
+  --color-bg: #0f1011;
+  --color-surface: #17181a;
+  --color-surface2: #1f2023;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-ink: #f5f5f2;
+  --color-muted: #a0a1a8;
+  --color-faint: #a0a1a8;
+  --color-accent: #76f44f;
+  --color-on-accent: #0a0a0b;
+  --color-accent-dim: #14290e;
+  --color-alert: #f0705a;
+  --color-alert-dim: #2a1512;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Section titles, numbers, buttons, labels */
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  /* Big hero titles only */
+  --font-hero: var(--font-anton), Impact, sans-serif;
+
+  --radius-card: 20px;
+
+  --animate-in: cc-in 200ms ease-out both;
+}
+
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* In the base layer so a utility class on a heading can still change its font. */
+@layer base {
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  /* Anton, uppercase: short titles only */
+  .h-display {
+    font-family: var(--font-hero);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: 40px;
+    /* 0.95 from the style guide makes Ă, Î and Ț collide with the line above. */
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .h-section {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .label {
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 700;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 56px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #8af868;
+  }
+  .btn-primary:disabled {
+    opacity: 0.35;
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: border-color 200ms ease-out;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+  /* Reward chip */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  /* Neutral tag (Demo, file info): no accent */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 16, 17, 0.8);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  /* Urgency: countdown, SIMULARE, warnings */
+  .pill-alert {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-alert-dim);
+    color: var(--color-alert);
+    border: 1px solid rgba(240, 112, 90, 0.4);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .page {
+      padding-inline: 40px;
+    }
+    .h-display {
+      font-size: 56px;
+    }
+    .h-section {
+      font-size: 36px;
+    }
+  }
+
+  /* Primary action: pinned to the bottom on phones, inline on laptop. */
+  .cta-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-bg);
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+  }
+  .cta-spacer {
+    height: 132px;
+  }
+  @media (min-width: 768px) {
+    .cta-bar {
+      position: static;
+      border: 0;
+      padding: 0;
+      margin-top: 32px;
+    }
+    .cta-spacer {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hero demo motion */
+@keyframes cc-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.045);
+  }
+}
+@keyframes cc-playhead {
+  from {
+    left: 4%;
+  }
+  to {
+    left: 96%;
+  }
+}
+@keyframes cc-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, -24px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes cc-cut {
+  from {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Stock photos stand in for video: a slow drift keeps them from looking frozen. */
+@keyframes cc-drift {
+  from {
+    transform: scale(1.04) translate(-1.5%, -1%);
+  }
+  to {
+    transform: scale(1.14) translate(1.5%, 1%);
+  }
+}
+.cc-drift {
+  animation: cc-drift 9s ease-in-out infinite alternate;
+}
+
+/* Campaigns page */
+@keyframes cc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes cc-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-7px) rotate(var(--tilt, 0deg));
+  }
+}

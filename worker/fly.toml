@@ -1,0 +1,16 @@
+# fly launch --no-deploy --copy-config, then:
+# fly secrets set NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=...
+app = "crowdcut-worker"
+primary_region = "otp"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  WORKER_CONCURRENCY = "4"
+
+# No [http_service]: the worker only polls the jobs table.
+[[vm]]
+  cpu_kind = "performance"
+  cpus = 4
+  memory = "4gb"

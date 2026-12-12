@@ -1,0 +1,30 @@
+{
+  "name": "crowdcut-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "event": "tsx src/event.ts",
+    "test:sync": "CROWDCUT_TEST=1 tsx src/test/sync.test.ts",
+    "test:multicam": "CROWDCUT_TEST=1 tsx src/test/multicam.test.ts",
+    "test:e2e": "CROWDCUT_TEST=1 tsx src/test/e2e.test.ts",
+    "test": "npm run test:sync && npm run test:multicam && npm run test:e2e",
+    "typecheck": "tsc --noEmit",
+    "test:scale": "CROWDCUT_TEST=1 tsx src/test/scale.test.ts",
+    "test:probe": "CROWDCUT_TEST=1 tsx src/test/probe.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@supabase/supabase-js": "^2",
+    "dotenv": "^17",
+    "tsx": "^4",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "ffmpeg-static": "^5",
+    "typescript": "^5"
+  }
+}
